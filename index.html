@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💗 给姚鸿历</title>
+    <style>
+        /* ===== 全局重置 ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #1a0a0e;
+            user-select: none;
+        }
+
+        /* ===== 背景渐变 ===== */
+        .bg {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 20%, #3d0f1a 0%, #1a0a0e 40%, #0d0a1a 100%);
+            z-index: 0;
+        }
+        .bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 80%, rgba(255,80,120,0.08) 0%, transparent 50%);
+        }
+
+        /* ===== 爱心粒子画布 ===== */
+        #canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===== 主卡片 ===== */
+        .container {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .card {
+            pointer-events: auto;
+            width: 420px;
+            max-width: 88vw;
+            background: rgba(255, 240, 245, 0.06);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid rgba(255, 140, 170, 0.2);
+            border-radius: 28px;
+            padding: 44px 36px 40px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        .card.hidden {
+            opacity: 0;
+            transform: scale(0.92);
+            pointer-events: none;
+        }
+
+        /* ===== 标题 + 装饰心 ===== */
+        .big-heart {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 12px;
+            animation: heartbeat 1.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 60, 120, 0.4));
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.18); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.12); }
+            56% { transform: scale(1); }
+        }
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff0f5;
+            letter-spacing: 4px;
+            text-shadow: 0 0 30px rgba(255, 100, 150, 0.3);
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255, 200, 220, 0.55);
+            letter-spacing: 6px;
+            margin-bottom: 32px;
+        }
+
+        /* ===== 爱心飘落装饰(纯CSS) ===== */
+        .css-hearts {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .css-heart {
+            position: absolute;
+            top: -40px;
+            font-size: 18px;
+            opacity: 0.5;
+            animation: fall linear infinite;
+            animation-duration: calc(6s + (var(--d, 0) * 1s));
+            animation-delay: calc(var(--delay, 0) * -1s);
+            left: calc(var(--x, 0) * 1%);
+            font-size: calc(14px + var(--size, 0) * 6px);
+        }
+        @keyframes fall {
+            0% { transform: translateY(-40px) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== 情书内容（打字机） ===== */
+        .letter {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .letter.show {
+            display: flex;
+        }
+        .letter-box {
+            pointer-events: auto;
+            width: 520px;
+            max-width: 88vw;
+            max-height: 80vh;
+            background: rgba(20, 10, 16, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 140, 170, 0.15);
+            border-radius: 24px;
+            padding: 40px 38px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.7);
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .letter.show .letter-box {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        .letter-box::-webkit-scrollbar { width: 4px; }
+        .letter-box::-webkit-scrollbar-track { background: transparent; }
+        .letter-box::-webkit-scrollbar-thumb { background: rgba(255,120,160,0.3); border-radius: 4px; }
+
+        .letter-title {
+            font-size: 22px;
+            color: #ffb0c8;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+        .letter-body {
+            font-size: 16px;
+            line-height: 2;
+            color: rgba(255, 230, 240, 0.88);
+            text-align: left;
+            min-height: 60px;
+        }
+        .letter-body .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #ff6b8a;
+            margin-left: 2px;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        .letter-body .typed { }
+        .letter-close {
+            margin-top: 22px;
+            padding: 10px 38px;
+            border: 1px solid rgba(255, 120, 160, 0.3);
+            border-radius: 40px;
+            background: transparent;
+            color: #ffb0c8;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+        .letter-close:hover {
+            background: rgba(255,120,160,0.12);
+            border-color: #ff6b8a;
+            box-shadow: 0 0 30px rgba(255,60,120,0.15);
+        }
+
+        /* ===== 告白按钮区域 ===== */
+        .confession {
+            position: fixed;
+            inset: 0;
+            z-index: 4;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .confession.show {
+            display: flex;
+        }
+        .confession-box {
+            pointer-events: auto;
+            text-align: center;
+            animation: fadeUp 0.8s ease;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .confession-text {
+            font-size: 28px;
+            color: #fff0f5;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-shadow: 0 0 40px rgba(255, 80, 140, 0.3);
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+        .confession-text .highlight {
+            color: #ff6b8a;
+        }
+        .btn-group {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        .btn {
+            padding: 14px 44px;
+            border: none;
+            border-radius: 60px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            letter-spacing: 2px;
+            font-weight: 600;
+            position: relative;
+        }
+        .btn-yes {
+            background: linear-gradient(135deg, #ff4d7a, #ff6b8a);
+            color: #fff;
+            box-shadow: 0 6px 30px rgba(255, 60, 120, 0.35);
+        }
+        .btn-yes:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 40px rgba(255, 60, 120, 0.5);
+        }
+        .btn-yes:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== 逃跑按钮 ===== */
+        .btn-no {
+            padding: 14px 36px;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 200, 220, 0.6);
+            border: 1px solid rgba(255, 140, 170, 0.15);
+            position: absolute;
+            left: calc(50% + 70px);
+            transition: all 0.08s ease;
+            min-width: 100px;
+        }
+        .btn-no:hover {
+            background: rgba(255,80,120,0.08);
+            border-color: rgba(255,140,170,0.2);
+        }
+
+        /* ===== 成功页 ===== */
+        .success {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: radial-gradient(ellipse at center, #2d0a18 0%, #0d0a1a 70%);
+        }
+        .success.show { display: flex; }
+        .success-emoji {
+            font-size: 80px;
+            animation: heartbeat 1.4s ease-in-out infinite;
+            margin-bottom: 16px;
+        }
+        .success-title {
+            font-size: 42px;
+            color: #fff0f5;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-shadow: 0 0 60px rgba(255, 60, 120, 0.3);
+        }
+        .success-sub {
+            font-size: 18px;
+            color: rgba(255, 200, 220, 0.5);
+            margin-top: 16px;
+            letter-spacing: 3px;
+        }
+        /* 成功页烟花效果 */
+        .firework {
+            position: fixed;
+            pointer-events: none;
+            z-index: 11;
+        }
+        .firework-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: fireBurst 1s ease-out forwards;
+        }
+        @keyframes fireBurst {
+            0% { opacity: 1; transform: translate(0,0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+
+        /* ===== 滚动条 ===== */
+        ::-webkit-scrollbar { width: 0; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 480px) {
+            .card { padding: 32px 20px 28px; }
+            .title { font-size: 26px; }
+            .subtitle { font-size: 12px; letter-spacing: 4px; }
+            .confession-text { font-size: 22px; }
+            .btn { padding: 12px 30px; font-size: 15px; }
+            .btn-no { min-width: 80px; padding: 12px 20px; left: calc(50% + 50px); }
+            .letter-box { padding: 28px 18px; }
+            .letter-body { font-size: 15px; }
+            .success-title { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景 -->
+    <div class="bg"></div>
+
+    <!-- Canvas 爱心粒子 -->
+    <canvas id="canvas"></canvas>
+
+    <!-- CSS 爱心飘落 -->
+    <div class="css-hearts" id="cssHearts"></div>
+
+    <!-- ===== 第一页：主卡片 ===== -->
+    <div class="container" id="page1">
+        <div class="card" id="mainCard">
+            <span class="big-heart">💗</span>
+            <div class="title">给 姚鸿历</div>
+            <div class="subtitle">· 有些话想对你说 ·</div>
+            <button class="btn btn-yes" onclick="openLetter()" style="padding:14px 52px; font-size:18px;">
+                ✉️ 打开看看
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== 第二页：情书 ===== -->
+    <div class="letter" id="letterPage">
+        <div class="letter-box">
+            <div class="letter-title">💌 致 姚鸿历</div>
+            <div class="letter-body" id="letterBody"></div>
+            <div style="text-align:center; margin-top:24px;">
+                <button class="letter-close" onclick="closeLetter()">我已读完 💕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第三页：告白 ===== -->
+    <div class="confession" id="confessionPage">
+        <div class="confession-box">
+            <div class="confession-text">
+                所以… 姚鸿历<br>
+                <span class="highlight">我喜欢你 💕</span><br>
+                愿意做我的男/女朋友吗？
+            </div>
+            <div class="btn-group" id="btnGroup">
+                <button class="btn btn-yes" onclick="showSuccess()">愿意 ❤️</button>
+                <button class="btn btn-no" id="btnNo" onmouseenter="runAway()">再想想</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 成功页 ===== -->
+    <div class="success" id="successPage">
+        <div class="success-emoji">💖</div>
+        <div class="success-title">太好啦！🎉</div>
+        <div class="success-sub">姚鸿历 · 要一直幸福下去哦 💕</div>
+    </div>
+
+    <script>
+        // ====================================================
+        //  1. Canvas 爱心粒子 (专业版)
+        // ====================================================
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H, hearts = [];
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class HeartParticle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * W;
+                this.y = -20 - Math.random() * 100;
+                this.size = 4 + Math.random() * 8;
+                this.speedY = 0.4 + Math.random() * 0.8;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = 0.01 + Math.random() * 0.02;
+                this.wobbleAmp = 8 + Math.random() * 20;
+                this.opacity = 0.3 + Math.random() * 0.5;
+                this.hue = 340 + Math.random() * 20;  // 粉红-红范围
+                this.light = 60 + Math.random() * 20;
+            }
+            update() {
+                this.y += this.speedY;
+                this.wobble += this.wobbleSpeed;
+                this.x += this.speedX + Math.sin(this.wobble) * 0.3;
+                if (this.y > H + 40) { this.reset(); this.y = -20; }
+            }
+            draw() {
+                const s = this.size;
+                const x = this.x + Math.sin(this.wobble) * this.wobbleAmp;
+                const y = this.y;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.globalAlpha = this.opacity;
+
+                // 发光效果
+                const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2);
+                grad.addColorStop(0, `hsla(${this.hue}, 90%, ${this.light}%, ${this.opacity})`);
+                grad.addColorStop(1, `hsla(${this.hue}, 90%, ${this.light}%, 0)`);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, s * 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 心形
+                ctx.globalAlpha = this.opacity * 1.2;
+                ctx.fillStyle = `hsla(${this.hue}, 90%, ${this.light}%, 1)`;
+                ctx.beginPath();
+                ctx.moveTo(0, s * 0.3);
+                ctx.bezierCurveTo(-s * 0.6, -s * 0.4, -s * 1.1, s * 0.1, 0, s * 0.9);
+                ctx.bezierCurveTo(s * 1.1, s * 0.1, s * 0.6, -s * 0.4, 0, s * 0.3);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        // 初始化粒子
+        const particleCount = Math.min(60, Math.floor(W * H / 15000));
+        for (let i = 0; i < particleCount; i++) {
+            const h = new HeartParticle();
+            h.y = Math.random() * H;
+            hearts.push(h);
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, W, H);
+            hearts.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ====================================================
+        //  2. CSS 飘落小爱心
+        // ====================================================
+        (function createCSSHearts() {
+            const container = document.getElementById('cssHearts');
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.className = 'css-heart';
+                el.textContent = ['♥','❤','💕','💗','💖','✨'][Math.floor(Math.random()*6)];
+                el.style.setProperty('--x', Math.random() * 100);
+                el.style.setProperty('--d', Math.random() * 8 + 4);
+                el.style.setProperty('--delay', Math.random() * 12);
+                el.style.setProperty('--size', Math.random() * 1.5 + 0.5);
+                container.appendChild(el);
+            }
+        })();
+
+        // ====================================================
+        //  3. 情书打字机效果
+        // ====================================================
+        const loveLetter = [
+            "从第一次见到你的时候开始，",
+            "我的世界就好像变得不一样了。",
+            "",
+            "你的笑容，是我每天最想看到的风景。",
+            "你的声音，是我听过最动听的旋律。",
+            "",
+            "也许我不是最浪漫的人，",
+            "但我愿意用余生去学习如何爱你。",
+            "也许我不是最优秀的人，",
+            "但我愿意为你成为更好的自己。",
+            "",
+            "姚鸿历，",
+            "你愿意和我一起，",
+            "写下属于我们的故事吗？ 💕"
+        ];
+
+        let typingIndex = 0;
+        let charIndex = 0;
+        let isTyping = false;
+
+        function openLetter() {
+            document.getElementById('page1').style.display = 'none';
+            const page = document.getElementById('letterPage');
+            page.classList.add('show');
+            const body = document.getElementById('letterBody');
+            body.innerHTML = '';
+            typingIndex = 0;
+            charIndex = 0;
+            isTyping = true;
+            typeNext();
+        }
+
+        function typeNext() {
+            if (!isTyping) return;
+            const body = document.getElementById('letterBody');
+
+            if (typingIndex >= loveLetter.length) {
+                isTyping = false;
+                body.innerHTML = body.innerHTML.replace('<span class="cursor"></span>', '');
+                return;
+            }
+
+            const line = loveLetter[typingIndex];
+            if (charIndex === 0 && line === '') {
+                // 空行
+                body.innerHTML += '<br>';
+                typingIndex++;
+                setTimeout(typeNext, 80);
+                return;
+            }
+
+            if (charIndex < line.length) {
+                const cursor = body.innerHTML.endsWith('<span class="cursor"></span>') ? '' : '<span class="cursor"></span>';
+                body.innerHTML = body.innerHTML.replace('<span class="cursor"></span>', '');
+                body.innerHTML += line[charIndex];
+                body.innerHTML += '<span class="cursor"></span>';
+                charIndex++;
+                setTimeout(typeNext, 40 + Math.random() * 50);
+            } else {
+                body.innerHTML = body.innerHTML.replace('<span class="cursor"></span>', '');
+                body.innerHTML += '<br>';
+                charIndex = 0;
+                typingIndex++;
+                setTimeout(typeNext, 120);
+            }
+
+            // 自动滚到底部
+            const box = body.closest('.letter-box');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function closeLetter() {
+            isTyping = false;
+            document.getElementById('letterPage').classList.remove('show');
+            document.getElementById('confessionPage').classList.add('show');
+            // 重置逃跑按钮位置
+            const btn = document.getElementById('btnNo');
+            btn.style.transition = 'all 0.08s ease';
+            btn.style.position = 'absolute';
+            btn.style.left = 'calc(50% + 70px)';
+            btn.style.top = 'auto';
+            btn.style.transform = 'none';
+        }
+
+        // ====================================================
+        //  4. 逃跑按钮
+        // ====================================================
+        function runAway() {
+            const btn = document.getElementById('btnNo');
+            const group = document.getElementById('btnGroup');
+            const gRect = group.getBoundingClientRect();
+            const bRect = btn.getBoundingClientRect();
+
+            // 计算可用区域（避开原位置附近）
+            const margin = 30;
+            const maxX = window.innerWidth - bRect.width - margin;
+            const maxY = window.innerHeight - bRect.height - margin;
+            const centerX = gRect.left + gRect.width / 2;
+            const centerY = gRect.top + gRect.height / 2;
+
+            let newX, newY;
+            let attempts = 0;
+            do {
+                newX = margin + Math.random() * (maxX - margin);
+                newY = margin + Math.random() * (maxY - margin);
+                attempts++;
+            } while (
+                Math.abs(newX - centerX) < 100 &&
+                Math.abs(newY - centerY) < 100 &&
+                attempts < 50
+            );
+
+            btn.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            btn.style.position = 'fixed';
+            btn.style.left = newX + 'px';
+            btn.style.top = newY + 'px';
+
+            // 随机换个文字卖萌
+            const texts = ['再想想', '别点我 >_<', '我错了🥺', '你好坏', '再想想嘛', '呜呜', '不要啦', '人家害羞'];
+            btn.textContent = texts[Math.floor(Math.random() * texts.length)];
+        }
+
+        // 防止鼠标压到就逃跑（即使在按钮边缘）
+        document.addEventListener('mousemove', function(e) {
+            const btn = document.getElementById('btnNo');
+            const rect = btn.getBoundingClientRect();
+            const pad = 20;
+            if (
+                e.clientX >= rect.left - pad &&
+                e.clientX <= rect.right + pad &&
+                e.clientY >= rect.top - pad &&
+                e.clientY <= rect.bottom + pad &&
+                document.getElementById('confessionPage').classList.contains('show')
+            ) {
+                runAway();
+            }
+        });
+
+        // ====================================================
+        //  5. 告白成功 🎉
+        // ====================================================
+        function showSuccess() {
+            document.getElementById('confessionPage').classList.remove('show');
+            document.getElementById('successPage').classList.add('show');
+            // 放烟花！
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createFirework(), i * 300);
+            }
+        }
+
+        function createFirework() {
+            const x = 100 + Math.random() * (window.innerWidth - 200);
+            const y = 100 + Math.random() * (window.innerHeight - 250);
+            const colors = ['#ff4d7a','#ff6b8a','#ffb0c8','#ffd700','#ff69b4','#ff1493','#fff0f5'];
+
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'firework-particle';
+                const angle = (Math.PI * 2 / 40) * i + Math.random() * 0.3;
+                const dist = 60 + Math.random() * 100;
+                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.width = (4 + Math.random() * 6) + 'px';
+                p.style.height = p.style.width;
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.boxShadow = `0 0 6px ${p.style.background}`;
+                p.style.animationDuration = (0.6 + Math.random() * 0.6) + 's';
+                p.style.animationDelay = (Math.random() * 0.2) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        // ====================================================
+        //  6. 键盘控制（防止误触逃跑按钮时无法点击同意）
+        // ====================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const yesBtn = document.querySelector('.btn-yes');
+                if (yesBtn && document.getElementById('confessionPage').classList.contains('show')) {
+                    showSuccess();
+                }
+            }
+        });
+
+        console.log('💗 送给姚鸿历 —— 要幸福哦！');
+    </script>
+
+</body>
+</html>
